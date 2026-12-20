@@ -1,0 +1,114 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'source/**'
+      - '.github/workflows/build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Fetch and verify embedded tools
+        shell: pwsh
+        working-directory: source
+        run: ./fetch_assets.ps1 *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/build.log"
+      - name: Vet
+        shell: pwsh
+        working-directory: source
+        run: go vet ./... *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/build.log" -Append
+      - name: Download firmware (verified)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
+          $base='https://github.com/Noochtech/awesome-qin-f21-pro/releases/download/v1_Original_F21_Pro/'
+          $fw = Join-Path $env:RUNNER_TEMP 'fw'
+          New-Item -ItemType Directory -Force $fw | Out-Null
+          $items=@(
+            @{n='v1-f21_pro_1.1.1.rar'; h='8c7ddc21a9da92eb97564cbca8814985fc29384d29039b32cf51a24fa0b20075'},
+            @{n='v1-spflash-f21pro-restore-1.0.8.rar'; h='20577076943efcab62a26a05a7e5de3700b147bdc631284a15b1d7a08aeb1997'},
+            @{n='v1-f21_a.i.v._kosher.rar'; h='e50b4ec00340dd35290b296466f97c364db443aeff4d8d8646288cf0936dac4f'},
+            @{n='v1-f21_f21-pro_1.1.1_tripleu-edition.rar'; h='8fc8552277d9a1b16739e9d6bdd7ff799df80027af23087d276600c27491ee33'},
+            @{n='v1-super_only_f21pro_global_.google.multilanguage.rar'; h='07d4c7e4448b8cef495a25d33f755b650c30fbe4b37656efe6cdf8dc072cad8c'})
+          foreach($i in $items){
+            Invoke-WebRequest -Uri ($base+$i.n) -OutFile "$fw/$($i.n)"
+            $got=(Get-FileHash "$fw/$($i.n)" -Algorithm SHA256).Hash.ToLower()
+            if($got -ne $i.h){ throw "hash mismatch for $($i.n): $got" }
+            Write-Host "OK $($i.n)"
+          }
+      - name: Test (Windows, with a real RAR)
+        shell: pwsh
+        working-directory: source
+        continue-on-error: true
+        env:
+          F21_RAR_TEST: ${{ runner.temp }}/fw/v1-f21_a.i.v._kosher.rar
+        run: go test ./... *>&1 | Tee-Object -FilePath "$env:GITHUB_WORKSPACE/test.log"
+      - name: Build
+        shell: pwsh
+        working-directory: source
+        env:
+          CGO_ENABLED: '0'
+        run: go build -trimpath -ldflags "-H=windowsgui -s -w" -o ../F21Pro_Studio.exe . *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/build.log" -Append
+      - name: Build EXE with two firmwares (fits a release)
+        shell: pwsh
+        working-directory: source
+        run: |
+          $fw = Join-Path $env:RUNNER_TEMP 'fw'
+          $out = Join-Path $env:RUNNER_TEMP 'F21Pro_Studio_Full.exe'
+          Copy-Item ../F21Pro_Studio.exe $out
+          go run ./cmd/pack $out "$fw/v1-f21_a.i.v._kosher.rar" "$fw/v1-f21_f21-pro_1.1.1_tripleu-edition.rar"
+          $s=(Get-Item $out).Length
+          Write-Host "full exe bytes: $s"
+          if($s -ge 2147483648){ throw "over the 2 GiB release limit" }
+      - name: Publish that EXE as a release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete full --yes --cleanup-tag 2>/dev/null || true
+          gh release create full "$RUNNER_TEMP/F21Pro_Studio_Full.exe" --title "F21 Pro Studio (2 firmwares inside)" --notes "Single EXE with SP Flash Tool, A.I.V kosher and TripleU inside."
+          rm -f "$RUNNER_TEMP/F21Pro_Studio_Full.exe"
+      - name: Build the ALL-IN-ONE EXE (every firmware inside)
+        shell: pwsh
+        working-directory: source
+        run: |
+          $fw = Join-Path $env:RUNNER_TEMP 'fw'
+          $out = Join-Path $env:RUNNER_TEMP 'allinone/F21Pro_Studio_AllInOne.exe'
+          New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
+          Copy-Item ../F21Pro_Studio.exe $out
+          $files = Get-ChildItem $fw -Filter *.rar | ForEach-Object { $_.FullName }
+          go run ./cmd/pack $out @files
+          Write-Host ("all-in-one exe bytes: " + (Get-Item $out).Length)
+      - name: Upload the ALL-IN-ONE EXE as a downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: F21Pro_Studio_AllInOne
+          path: ${{ runner.temp }}/allinone/F21Pro_Studio_AllInOne.exe
+          compression-level: 0
+          retention-days: 90
+      - name: Commit the small EXE
+        shell: bash
+        run: |
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git add F21Pro_Studio.exe test.log
+          git commit -m "Build F21Pro_Studio.exe"
+          git push
+      - name: Publish build log on failure
+        if: failure()
+        shell: bash
+        run: |
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          cp "$RUNNER_TEMP/build.log" build.log || echo "no log" > build.log
+          git add build.log
+          git commit -m "Build failed: log"
+          git pull --rebase
+          git push
