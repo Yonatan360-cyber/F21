@@ -37,7 +37,14 @@ Get-Verified @(
   'https://hub.jtechforums.org/dl/78088615876be88c304f27460935a6edacc1eb8c50ce98f0c1c28387778a3e2c'
 ) 'bundle/SP_Flash_Tool_V5.zip' '78088615876be88c304f27460935a6edacc1eb8c50ce98f0c1c28387778a3e2c'
 
-Get-Verified @(
-  'https://hub.jtechforums.org/dl/160a760fd7b6ede492384663dda63cca5cac43ba85a998b2ef4a5ab5cf42709f'
-) 'bundle/driver_auto_installer_exe_v5.1632.00.zip' '160a760fd7b6ede492384663dda63cca5cac43ba85a998b2ef4a5ab5cf42709f'
+try {
+  Get-Verified @(
+    'https://hub.jtechforums.org/dl/160a760fd7b6ede492384663dda63cca5cac43ba85a998b2ef4a5ab5cf42709f',
+    'https://drive.usercontent.google.com/download?id=1gHcu29Q_Gt2d996XylbsZM1Ix5LPeekh&export=download&confirm=t',
+    'https://drive.google.com/uc?export=download&id=1gHcu29Q_Gt2d996XylbsZM1Ix5LPeekh'
+  ) 'bundle/driver_auto_installer_exe_v5.1632.00.zip' '160a760fd7b6ede492384663dda63cca5cac43ba85a998b2ef4a5ab5cf42709f'
+} catch {
+  Write-Host 'WARNING: MediaTek driver not embedded; the app will offer to download it.'
+  Remove-Item -Force -ErrorAction SilentlyContinue bundle/driver_auto_installer_exe_v5.1632.00.zip
+}
 Write-Host 'All assets ready.'
