@@ -114,29 +114,30 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px 10px
 
  <div id="s2" class="hide">
   <div class="card">
-   <h2>שלב 2: בחר חבילה</h2>
-   <div class="help">חבילות מהספרייה המובנית מורידות את עצמן בלחיצה, נבדקות מול חתימה ונפרסות אוטומטית. אין צורך להוריד שום דבר ידנית.</div>
-   <h3>מהספרייה המובנית</h3>
+   <h2>שלב 2: בחר גרסה</h2>
+   <div class="help">לחץ על הגרסה שאתה רוצה. התוכנה מורידה לבד רק אותה, בודקת שהקובץ תקין ומכינה אותה. בפעם הבאה היא כבר תהיה במחשב ולא תרד שוב.</div>
+   <div id="toolMsg"></div>
    <div id="libRoms"></div>
-   <details><summary>הצג גם גרסאות מרמות אחרות</summary><div id="libRomsOther"></div></details>
+   <div id="loadMsg" class="msg hide"></div>
+  </div>
+  <details class="card"><summary><b>מתקדם:</b> גרסאות נוספות, קבצים מהמחשב ותמונות מערכת</summary>
+   <h3>גרסאות נוספות</h3>
+   <div class="mu">הורדה מהמקורות האלה לא תמיד עובדת אוטומטית. אם נכשלת, אפשר להוריד ידנית ולבחור את הקובץ.</div>
+   <div id="libRomsOther"></div>
    <h3>נמצאו במחשב שלך</h3>
    <div id="scanStatus" class="mu">מחפש...</div>
    <div id="pkgList"></div>
    <div class="row"><button class="b" onclick="browse('zip','pkg')">בחר ZIP ידנית</button><button class="b" onclick="browse('scatter','pkg')">בחר scatter ידנית</button><button class="b" onclick="rescan()">חפש שוב</button></div>
    <div id="pkgChosen" class="pth mu"></div>
-  </div>
-  <div class="card">
-   <h2>גרסת מערכת נוספת (אופציונלי)</h2>
-   <div class="mu">אפשר לצרוב תמונת <b>super</b> מוכנה (למשל Google או LineageOS) על חבילת בסיס. בחר מקורי 1.1.1 כבסיס.</div>
+   <h3>תמונת מערכת נוספת (super)</h3>
+   <div class="mu">אפשר לצרוב תמונת super מוכנה (למשל Google או LineageOS) על חבילת בסיס. בחר מקורי 1.1.1 כבסיס.</div>
    <div id="libImgs"></div>
    <label><input type="radio" name="img" value="" checked onchange="st.img=''">בלי תמונה נוספת</label>
-  </div>
-  <div class="card">
-   <h2>כלי הצריבה</h2>
+   <h3>כלי הצריבה</h3>
    <div id="toolBox"></div>
-  </div>
-  <div class="row"><button class="b" onclick="go(1)">→ חזרה</button><button class="b go" id="n2" disabled onclick="loadPkg()">בדוק את החבילה ←</button></div>
-  <div id="loadMsg" class="msg hide"></div>
+   <div class="row" style="margin-top:12px"><button class="b go" id="n2" disabled onclick="loadPkg()">בדוק את הבחירה שלי ←</button></div>
+  </details>
+  <div class="row"><button class="b" onclick="go(1)">→ חזרה</button></div>
  </div>
 
  <div id="s3" class="hide">
@@ -253,7 +254,7 @@ const LEVELS={
 };
 const KIND={kosher:'כשר',open:'פתוח / Google',stock:'מקורי',unknown:'לא ידוע'};
 const LVT={locked:'כשר',medium:'כשר / בינוני',open:'פתוח',stock:'מקורי'};
-const STEPS=['גרסה','חבילה','בדיקה','הכנה','צריבה'];
+const STEPS=['רמה','גרסה','בדיקה','הכנה','צריבה'];
 let st={level:'',pkg:'',tool:'',img:'',plan:null,sel:{},step:1,running:false,lib:[],libPkgPath:''};
 
 // ---------- tabs
@@ -304,17 +305,38 @@ function go(n){for(let i=1;i<=5;i++)$('s'+i).classList.toggle('hide',i!=n);stepp
  if(n==2){refreshLib();pollScan();}if(n==4)renderChecks();if(n==1)$('againBtn').style.display='none'}
 
 // ---------- step 2
+function romCard(i){const s=i.state,busy=['downloading','verifying','extracting'].includes(s.status);
+ return `<div class="it"><div class="m"><div class="t">${esc(i.title)} ${i.level?`<span class="bd ${i.level}">${LVT[i.level]}</span>`:''} ${i.variant?`<span class="bd unknown">${i.variant}GB בלבד</span>`:''}</div><div class="d">${esc(i.desc)}</div>${i.size?`<div class="pth">${fmtB(i.size)}</div>`:''}${stateHtml(i)}</div><div class="row"><button class="b go" ${busy||st.busyPick?'disabled':''} onclick="choose('${i.id}')">${s.status=='ready'?'בחר גרסה זו':'הורד והכן'}</button></div></div>`}
 function renderStep2Lib(){
+ if(!st.lib||!st.lib.length||!st.level)return;
  const m=LEVELS[st.level].match,roms=st.lib.filter(i=>i.kind=='rom');
- const mine=roms.filter(i=>m.includes(i.level)),other=roms.filter(i=>!m.includes(i.level));
- const pick=i=>i.state.status=='ready'&&i.state.scatter?`<label><input type="radio" name="pk" ${st.pkg==i.state.scatter?'checked':''} onchange="st.pkg='${i.id}';upd()">בחר</label>`:'';
- $('libRoms').innerHTML=mine.map(i=>itemHtml(i,pick(i))).join('')||'<div class="mu">אין גרסאות בספרייה לרמה הזו כרגע. אפשר לבחור גרסה אחרת, או חבילה מהמחשב.</div>';
+ const auto=i=>i.state.status=='ready'||(i.urls&&i.urls.some(u=>u.includes('github.com')));
+ const mine=roms.filter(i=>m.includes(i.level)&&auto(i)),other=roms.filter(i=>!(m.includes(i.level)&&auto(i)));
+ const pick=i=>i.state.status=='ready'&&i.state.scatter?`<label><input type="radio" name="pk" ${st.pkg==i.id?'checked':''} onchange="st.pkg='${i.id}';upd()">בחר</label>`:'';
+ $('libRoms').innerHTML=mine.map(romCard).join('')||'<div class="msg warn">אין כרגע גרסה שיורדת אוטומטית לרמה הזו. פתח "מתקדם" למטה כדי לבחור קובץ מהמחשב או גרסה אחרת.</div>';
  $('libRomsOther').innerHTML=other.map(i=>itemHtml(i,pick(i))).join('');
  const imgs=st.lib.filter(i=>i.kind=='image');
  $('libImgs').innerHTML=imgs.map(i=>itemHtml(i,i.state.status=='ready'?`<label><input type="radio" name="img" ${st.img==i.id?'checked':''} onchange="st.img='${i.id}';upd()">בחר</label>`:'')).join('');
  const t=st.lib.find(i=>i.id=='sptool'),tp=toolPath();
- $('toolBox').innerHTML=tp?`<div class="msg ok">✔ כלי צריבה מוכן: <span class="pth">${esc(tp)}</span></div>`:itemHtml(t)+`<div class="mu">אפשר גם לבחור flash_tool.exe ידנית: <button class="b" onclick="browse('tool','tool')">בחר</button></div>`;
+ $('toolMsg').innerHTML=tp?'':'<div class="msg inf">מכין את כלי הצריבה...</div>';
+ $('toolBox').innerHTML=tp?`<div class="msg ok">✔ כלי צריבה מוכן: <span class="pth">${esc(tp)}</span></div>`:(t?itemHtml(t):'')+`<div class="mu">אפשר גם לבחור flash_tool.exe ידנית: <button class="b" onclick="browse('tool','tool')">בחר</button></div>`;
  upd()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ensure(id){
+ let i=st.lib.find(x=>x.id==id);
+ if(i&&i.state.status=='ready')return true;
+ const r=await P('/api/lib/get',{id});if(r.error){$('loadMsg').className='msg err';$('loadMsg').textContent=r.error;return false}
+ for(let n=0;n<20000;n++){await sleep(900);st.lib=await J('/api/lib');renderStep2Lib();i=st.lib.find(x=>x.id==id);
+  if(i.state.status=='ready')return true;
+  if(i.state.status=='error'){$('loadMsg').className='msg err';$('loadMsg').textContent='ההורדה נכשלה: '+i.state.err+'. אפשר לנסות שוב, או לבחור גרסה אחרת.';return false}}
+ return false}
+async function choose(id){
+ if(st.busyPick)return;st.busyPick=true;st.pkg=id;st.img='';$('loadMsg').className='msg hide';renderStep2Lib();
+ try{
+  if(!await ensure('sptool')){if($('loadMsg').className.includes('hide')){$('loadMsg').className='msg err';$('loadMsg').textContent='לא הצלחתי להכין את כלי הצריבה.'}return}
+  if(!await ensure(id))return;
+  await loadPkg();
+ }finally{st.busyPick=false;renderStep2Lib()}}
 function toolPath(){if(st.tool)return st.tool;const t=st.lib.find(i=>i.id=='sptool');if(t&&t.state.status=='ready'&&t.state.tool)return t.state.tool;
  const f=(window._tl||[])[0];return f?f.path:''}
 async function pollScan(){

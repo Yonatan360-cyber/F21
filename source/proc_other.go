@@ -18,6 +18,8 @@ func openURL(url string) {
 	exec.Command(name, url).Start()
 }
 
+func openApp(url string) { openURL(url) }
+
 func browseDialog(kind string) string { return "" }
 func phoneState(vid string) string    { return "unknown" }
 

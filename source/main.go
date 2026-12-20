@@ -22,13 +22,13 @@ func main() {
 		for {
 			time.Sleep(5 * time.Second)
 			idle := time.Now().Unix() - lastPing.Load()
-			if idle > 40 && !job.busy() {
+			if idle > 150 && !job.busy() {
 				os.Exit(0)
 			}
 		}
 	}()
 	if os.Getenv("F21_NO_BROWSER") == "" {
-		openURL(url)
+		openApp(url)
 	} else {
 		fmt.Println(url)
 	}

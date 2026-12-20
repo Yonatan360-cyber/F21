@@ -18,6 +18,19 @@ func openURL(url string) {
 	c.Start()
 }
 
+// openApp opens the UI in its own standalone window (no tabs, no address bar)
+// using Edge or Chrome app mode, and falls back to the default browser.
+func openApp(url string) {
+	for _, b := range []string{"msedge", "chrome"} {
+		c := exec.Command("cmd", "/c", "start", "", b, "--app="+url, "--window-size=1180,860")
+		hideWindow(c)
+		if err := c.Run(); err == nil {
+			return
+		}
+	}
+	openURL(url)
+}
+
 func browseDialog(kind string) string {
 	filter := "All files|*.*"
 	switch kind {
