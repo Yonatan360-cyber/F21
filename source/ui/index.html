@@ -306,11 +306,11 @@ function go(n){for(let i=1;i<=5;i++)$('s'+i).classList.toggle('hide',i!=n);stepp
 
 // ---------- step 2
 function romCard(i){const s=i.state,busy=['downloading','verifying','extracting'].includes(s.status);
- return `<div class="it"><div class="m"><div class="t">${esc(i.title)} ${i.level?`<span class="bd ${i.level}">${LVT[i.level]}</span>`:''} ${i.variant?`<span class="bd unknown">${i.variant}GB בלבד</span>`:''}</div><div class="d">${esc(i.desc)}</div>${i.size?`<div class="pth">${fmtB(i.size)}</div>`:''}${stateHtml(i)}</div><div class="row"><button class="b go" ${busy||st.busyPick?'disabled':''} onclick="choose('${i.id}')">${s.status=='ready'?'בחר גרסה זו':'הורד והכן'}</button></div></div>`}
+ return `<div class="it"><div class="m"><div class="t">${esc(i.title)} ${i.level?`<span class="bd ${i.level}">${LVT[i.level]}</span>`:''} ${i.variant?`<span class="bd unknown">${i.variant}GB בלבד</span>`:''} ${i.embedded?'<span class="bd locked">מובנה בתוכנה</span>':''}</div><div class="d">${esc(i.desc)}</div>${i.size?`<div class="pth">${fmtB(i.size)}</div>`:''}${stateHtml(i)}</div><div class="row"><button class="b go" ${busy||st.busyPick?'disabled':''} onclick="choose('${i.id}')">${s.status=='ready'?'בחר גרסה זו':(i.embedded?'הכן':'הורד והכן')}</button></div></div>`}
 function renderStep2Lib(){
  if(!st.lib||!st.lib.length||!st.level)return;
  const m=LEVELS[st.level].match,roms=st.lib.filter(i=>i.kind=='rom');
- const auto=i=>i.state.status=='ready'||(i.urls&&i.urls.some(u=>u.includes('github.com')));
+ const auto=i=>i.embedded||i.state.status=='ready'||(i.urls&&i.urls.some(u=>u.includes('github.com')));
  const mine=roms.filter(i=>m.includes(i.level)&&auto(i)),other=roms.filter(i=>!(m.includes(i.level)&&auto(i)));
  const pick=i=>i.state.status=='ready'&&i.state.scatter?`<label><input type="radio" name="pk" ${st.pkg==i.id?'checked':''} onchange="st.pkg='${i.id}';upd()">בחר</label>`:'';
  $('libRoms').innerHTML=mine.map(romCard).join('')||'<div class="msg warn">אין כרגע גרסה שיורדת אוטומטית לרמה הזו. פתח "מתקדם" למטה כדי לבחור קובץ מהמחשב או גרסה אחרת.</div>';

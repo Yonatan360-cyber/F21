@@ -14,7 +14,12 @@ import (
 //go:embed all:bundle
 var bundleFS embed.FS
 
-var openBundle = func(name string) (fs.File, error) { return bundleFS.Open("bundle/" + name) }
+var openBundle = func(name string) (fs.File, error) {
+	if f, err := bundleFS.Open("bundle/" + name); err == nil {
+		return f, nil
+	}
+	return openPayload(name)
+}
 
 func hasEmbedded(name string) bool {
 	f, err := openBundle(name)
@@ -49,7 +54,7 @@ func copyEmbedded(name, dst string) error {
 func autoInstallEmbedded() {
 	for i := range catalog {
 		it := &catalog[i]
-		if hasEmbedded(it.File) && getState(it).Status != "ready" {
+		if (it.Kind == "tool" || it.Kind == "driver") && hasEmbedded(it.File) && getState(it).Status != "ready" {
 			StartDownload(it.ID)
 		}
 	}
