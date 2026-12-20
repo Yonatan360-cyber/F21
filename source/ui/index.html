@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>F21 Pro Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#070B14;--s1:#0E1626;--s2:#141F36;--bd:#22304D;--tx:#E8EEF8;--mu:#93A3BD;--ac:#3B82F6;--ac2:#06B6D4;--ok:#22C55E;--wn:#F59E0B;--er:#EF4444;--fs:18px}
+body.hc{--bg:#000;--s1:#0A0A0A;--s2:#161616;--bd:#fff;--tx:#fff;--mu:#ddd}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:radial-gradient(1200px 500px at 80% -10%,#10234a 0,transparent 60%),var(--bg);color:var(--tx);line-height:1.55;min-height:100vh}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:#070B14ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.hd{max-width:1000px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.25rem}
+.logo i{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-style:normal;font-size:1.2rem}
+.ver{font-size:.7rem;color:var(--mu);border:1px solid var(--bd);border-radius:20px;padding:1px 9px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+nav button{background:transparent;color:var(--mu);border:1px solid transparent;border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer}
+nav button:hover{background:var(--s2);color:var(--tx)}
+nav button.on{background:var(--s2);color:var(--tx);border-color:var(--ac)}
+.tools{display:flex;gap:6px}
+.tools button{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer}
+main{max-width:1000px;margin:0 auto;padding:20px 18px 60px}
+.card{background:linear-gradient(180deg,var(--s1),#0b1322);border:1px solid var(--bd);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:1.35rem}
+.card h3{margin:14px 0 6px;font-size:1.05rem;color:var(--mu)}
+.mu{color:var(--mu);font-size:.9rem}
+.help{background:#0f2447;border:1px solid #1f4488;border-right:5px solid var(--ac);border-radius:12px;padding:12px 16px;margin:12px 0;font-size:.95rem}
+button.b{font:inherit;border:1px solid var(--bd);border-radius:12px;padding:11px 20px;background:var(--s2);color:var(--tx);cursor:pointer}
+button.b:hover{border-color:var(--ac)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#fff;font-weight:700}
+button.go{background:linear-gradient(135deg,#16a34a,#22c55e);border:0;color:#04130a;font-weight:800;font-size:1.15rem;padding:15px 34px}
+button.dg{background:#7f1d1d;border-color:#b91c1c}
+button.ln{background:none;border:0;color:var(--ac2);text-decoration:underline;padding:4px 8px;cursor:pointer;font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.steps{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.steps div{flex:1;min-width:84px;text-align:center;padding:9px 4px;border-radius:12px;background:var(--s1);border:1px solid var(--bd);color:var(--mu);font-size:.85rem}
+.steps div.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;font-weight:700}
+.steps div.dn{border-color:var(--ok);color:var(--ok)}
+.lvl{border:2px solid var(--bd);border-radius:18px;padding:16px;cursor:pointer;background:var(--s1);transition:.15s}
+.lvl:hover{border-color:var(--ac);transform:translateY(-2px)}
+.lvl.sel{border-color:var(--ac2);background:#0d2236;box-shadow:0 0 0 3px #06b6d433}
+.lvl .ic{font-size:2.2rem}
+.lvl h3{margin:4px 0;color:var(--tx);font-size:1.15rem}
+.lvl ul{margin:6px 0;padding-inline-start:20px;font-size:.88rem}
+.y{color:#86efac}.n{color:#fca5a5}
+.msg{padding:11px 15px;border-radius:12px;margin:10px 0;font-size:.95rem}
+.err{background:#3b0f12;border:1px solid #7f1d1d;color:#fecaca}
+.warn{background:#3a2a07;border:1px solid #854d0e;color:#fde68a}
+.ok{background:#0b2e1a;border:1px solid #166534;color:#bbf7d0}
+.inf{background:#0c2340;border:1px solid #1e4f8f;color:#bfdbfe}
+.it{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--s1);margin:8px 0}
+.it.sel{border-color:var(--ac2);background:#0d2236}
+.it .m{flex:1;min-width:0}
+.it .t{font-weight:600}
+.it .d{font-size:.85rem;color:var(--mu)}
+.it .pth{direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:.78rem;color:var(--mu);word-break:break-all}
+.bd{font-size:.72rem;padding:2px 10px;border-radius:20px;white-space:nowrap;border:1px solid}
+.bd.locked{color:#86efac;border-color:#166534}.bd.medium{color:#6ee7b7;border-color:#065f46}.bd.open{color:#fdba74;border-color:#9a3412}.bd.stock{color:#cbd5e1;border-color:#475569}.bd.unknown{color:var(--mu);border-color:var(--bd)}
+.prog{height:10px;border-radius:8px;background:#1b2740;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));width:0;transition:width .3s}
+.prog.ind i{width:35%;animation:mv 1.3s ease-in-out infinite alternate}
+@keyframes mv{from{margin-inline-start:0}to{margin-inline-start:65%}}
+.parts{max-height:250px;overflow:auto;border:1px solid var(--bd);border-radius:12px;background:var(--s1)}
+.p{display:flex;gap:10px;padding:7px 12px;border-bottom:1px solid #16223a;align-items:center;font-size:.9rem}
+.p .nm{width:150px;font-family:Consolas,monospace;direction:ltr;text-align:left}
+.p.lk{color:#5f6f8c}
+pre{background:#030610;color:#c9d8f0;border:1px solid var(--bd);padding:12px;border-radius:12px;max-height:260px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap;font-size:.75rem}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--ac2);vertical-align:middle;margin-inline-end:8px}
+select,input[type=text]{font:inherit;background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.chk label{display:block;padding:9px 10px;border-radius:10px;cursor:pointer}
+.chk label:hover{background:var(--s2)}
+.big{font-size:1.5rem;font-weight:800;text-align:center;padding:20px;border-radius:16px;margin:10px 0}
+.hide{display:none!important}
+.ph{display:inline-block;padding:3px 14px;border-radius:20px;font-size:.85rem;border:1px solid}
+.ph.ready{color:#86efac;border-color:#166534}.ph.none{color:var(--mu);border-color:var(--bd)}.ph.nodriver{color:#fca5a5;border-color:#7f1d1d}
+footer{max-width:1000px;margin:0 auto;padding:10px 18px 40px;color:var(--mu);font-size:.8rem;text-align:center}
+ol.s li,ul.s li{margin:7px 0}
+code{background:var(--s2);padding:1px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
+details summary{cursor:pointer;color:var(--ac2);margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:right}th{color:var(--mu);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="hd">
+ <div class="logo"><i>📱</i><span>F21 Pro Studio</span><span class="ver">v2.0</span></div>
+ <nav id="nav" aria-label="ראשי">
+  <button data-t="f21" class="on">צריבת F21 Pro</button>
+  <button data-t="lib">ספריית גרסאות</button>
+  <button data-t="nokia">Nokia</button>
+  <button data-t="tools">כלים ודרייברים</button>
+  <button data-t="help">עזרה</button>
+ </nav>
+ <div class="tools"><button onclick="fs(-1)" aria-label="הקטן טקסט">א−</button><button onclick="fs(1)" aria-label="הגדל טקסט">א+</button><button onclick="hc()" aria-label="ניגודיות גבוהה">◐</button></div>
+</div></header>
+<main>
+
+<!-- ======================= F21 WIZARD ======================= -->
+<section id="t_f21">
+ <div class="steps" id="stepper"></div>
+
+ <div id="s1">
+  <div class="card">
+   <h2>שלב 1: איזו גרסה אתה רוצה בטלפון?</h2>
+   <div class="help">בחר את רמת הסינון. התוכנה תציג קודם גרסאות מתאימות, ותזהיר אם תבחר חבילה שלא מתאימה לרמה.</div>
+   <div class="grid" id="levels"></div>
+  </div>
+  <div class="row"><button class="b go" id="n1" disabled onclick="go(2)">המשך ←</button></div>
+ </div>
+
+ <div id="s2" class="hide">
+  <div class="card">
+   <h2>שלב 2: בחר חבילה</h2>
+   <div class="help">חבילות מהספרייה המובנית מורידות את עצמן בלחיצה, נבדקות מול חתימה ונפרסות אוטומטית. אין צורך להוריד שום דבר ידנית.</div>
+   <h3>מהספרייה המובנית</h3>
+   <div id="libRoms"></div>
+   <details><summary>הצג גם גרסאות מרמות אחרות</summary><div id="libRomsOther"></div></details>
+   <h3>נמצאו במחשב שלך</h3>
+   <div id="scanStatus" class="mu">מחפש...</div>
+   <div id="pkgList"></div>
+   <div class="row"><button class="b" onclick="browse('zip','pkg')">בחר ZIP ידנית</button><button class="b" onclick="browse('scatter','pkg')">בחר scatter ידנית</button><button class="b" onclick="rescan()">חפש שוב</button></div>
+   <div id="pkgChosen" class="pth mu"></div>
+  </div>
+  <div class="card">
+   <h2>גרסת מערכת נוספת (אופציונלי)</h2>
+   <div class="mu">אפשר לצרוב תמונת <b>super</b> מוכנה (למשל Google או LineageOS) על חבילת בסיס. בחר מקורי 1.1.1 כבסיס.</div>
+   <div id="libImgs"></div>
+   <label><input type="radio" name="img" value="" checked onchange="st.img=''">בלי תמונה נוספת</label>
+  </div>
+  <div class="card">
+   <h2>כלי הצריבה</h2>
+   <div id="toolBox"></div>
+  </div>
+  <div class="row"><button class="b" onclick="go(1)">→ חזרה</button><button class="b go" id="n2" disabled onclick="loadPkg()">בדוק את החבילה ←</button></div>
+  <div id="loadMsg" class="msg hide"></div>
+ </div>
+
+ <div id="s3" class="hide">
+  <div class="card">
+   <h2>שלב 3: בדיקה</h2>
+   <div id="info"></div><div id="msgs"></div>
+   <div class="row" style="margin:12px 0"><b>איזה טלפון יש לך?</b>
+    <select id="variant"><option value="">— בחר —</option><option value="32">3GB / 32GB</option><option value="64">4GB / 64GB</option></select>
+    <span class="mu">הגדרות ← אודות הטלפון</span></div>
+   <div class="help"><b>חשוב:</b> גרסאות <b>חתומות</b> מתאימות לטלפון עם בוטלואדר נעול. גרסאות <b>מותאמות</b> דורשות בוטלואדר פתוח. אי-התאמה נגמרת בשגיאה <code>SEC_IMG_TYPE_MISMATCH</code>. אצל חלק מהאצוות החדשות פריסת המחיצות שונה, והכלי יעצור לפני כתיבה.</div>
+   <b>מה ייצרב:</b>
+   <div class="parts" id="parts"></div>
+   <div class="mu" style="margin-top:8px"><label><input type="checkbox" id="unlock" onchange="renderParts()">מתקדם: לאפשר גם אזורי IMEI וכיול (nvram, nvdata ועוד). עלול למחוק IMEI. ה-preloader נשאר חסום תמיד.</label></div>
+  </div>
+  <div class="row"><button class="b" onclick="go(2)">→ חזרה</button><button class="b go" id="n3" onclick="go(4)">המשך להכנת הטלפון ←</button></div>
+ </div>
+
+ <div id="s4" class="hide">
+  <div class="card">
+   <h2>שלב 4: הכנת הטלפון והמחשב</h2>
+   <div class="help">סמן כל סעיף אחרי שביצעת אותו. כפתור ההתחלה יידלק רק כשהכול מסומן.</div>
+   <div class="row" id="drvRow"></div>
+   <div class="chk" id="checks"></div>
+   <div class="msg warn hide" id="mmBox"><label><input type="checkbox" id="confirm"><span id="mmTxt"></span> אני בטוח וממשיך.</label></div>
+   <label class="mu"><input type="checkbox" id="dry">מצב ניסיון: בודק הכול בלי לצרוב באמת</label>
+   <div id="flashErr" class="msg err hide"></div>
+   <div class="row" style="margin-top:12px"><button class="b" onclick="go(3)">→ חזרה</button><button class="b go" id="goBtn" disabled onclick="startFlash()">התחל צריבה</button></div>
+  </div>
+ </div>
+
+ <div id="s5" class="hide">
+  <div class="card">
+   <h2 id="runTitle">שלב 5: צריבה</h2>
+   <div id="runBox"></div>
+   <div class="prog ind" id="bar"><i></i></div>
+   <div class="mu" id="elapsed"></div>
+   <details><summary>פרטים טכניים (לוג)</summary><pre id="log"></pre></details>
+   <div class="row"><button class="b dg" id="cancelBtn" onclick="cancelFlash()">עצור</button><button class="b" id="againBtn" class="hide" style="display:none" onclick="go(1)">התחל מחדש</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ======================= LIBRARY ======================= -->
+<section id="t_lib" class="hide">
+ <div class="card">
+  <h2>ספריית גרסאות וכלים</h2>
+  <div class="help">כל מה שנדרש מובנה כאן: לחיצה על "הורד" מביאה את הקובץ, בודקת חתימה SHA-256, ופורסת (ZIP / RAR / 7z) לבד. הרמה (כשר / פתוח) נקבעה לפי שם הקובץ ותיאור המפתח, לא אומתה על ידינו.</div>
+  <div id="libAll"></div>
+ </div>
+</section>
+
+<!-- ======================= NOKIA ======================= -->
+<section id="t_nokia" class="hide">
+ <div class="card">
+  <h2>Nokia 4G (פלאפונים עם מקשים)</h2>
+  <div class="msg warn">הצריבה בפועל של Nokia עדיין לא מובנית בתוכנה הזו. כאן יש בדיקת תאימות, זיהוי דרייבר SPRD ואיתור קבצי PAC. לצריבה ועריכה (פרופיל כשר, תפריטים, מסך פתיחה) השתמש ב-Nokia Flash Studio מהקישורים למטה.</div>
+  <h3>בדיקת תאימות לפי קוד TA</h3>
+  <div class="row"><span>חייג <code>*#0000#</code> בטלפון, וקרא את ה-TA:</span><input type="text" id="ta" placeholder="TA-1619" style="width:140px;direction:ltr"><button class="b pri" onclick="nokiaCheck()">בדוק</button></div>
+  <div id="taRes"></div>
+  <h3>הדגמים הנתמכים ב-Nokia Flash Studio</h3>
+  <table id="nkTable"></table>
+  <h3>דרייבר וחיבור</h3>
+  <div class="row"><span id="nkPhone" class="ph none">בודק...</span><span class="mu">הטלפון מזוהה במצב צריבה אחרי שמחברים אותו כבוי עם הכפתור המתאים</span></div>
+  <h3>קבצי PAC שנמצאו במחשב</h3>
+  <div id="pacList" class="mu">מחפש...</div>
+  <h3>קישורים</h3>
+  <div id="nkLinks"></div>
+ </div>
+</section>
+
+<!-- ======================= TOOLS ======================= -->
+<section id="t_tools" class="hide">
+ <div class="card">
+  <h2>כלים ודרייברים</h2>
+  <div id="toolsBox"></div>
+  <h3>מצב הטלפון במחשב</h3>
+  <div class="row"><span id="mtkPhone" class="ph none">בודק...</span><span class="mu">MediaTek (F21 Pro) · מזהה גם דרייבר חסר</span></div>
+ </div>
+</section>
+
+<!-- ======================= HELP ======================= -->
+<section id="t_help" class="hide">
+ <div class="card">
+  <h2>עזרה ופתרון בעיות</h2>
+  <details open><summary>איך עובדת התוכנה</summary><ol class="s"><li>בוחרים רמת גרסה.</li><li>בוחרים חבילה מהספרייה (הורדה אוטומטית) או מהמחשב.</li><li>התוכנה בודקת: שבב MT6761, גרסת הטלפון, התאמה לרמה שנבחרה.</li><li>רק מחיצות בטוחות נכנסות לתיקיית עבודה זמנית. ה-preloader וה-IMEI לא נכנסים בכלל.</li><li>SP Flash Tool צורב, והתוכנה מציגה הנחיות בזמן אמת.</li></ol></details>
+  <details><summary>הטלפון לא מזוהה</summary><ul class="s"><li>התקן דרייבר בלשונית "כלים ודרייברים".</li><li>כבה את הטלפון לגמרי, החזק את כפתור החזרה וחבר כבל.</li><li>נסה כבל אחר ויציאת USB 2.0 ישירה במחשב.</li></ul></details>
+  <details><summary>שגיאות נפוצות</summary><table><tr><th>שגיאה</th><th>משמעות</th></tr>
+   <tr><td><code>SEC_IMG_TYPE_MISMATCH</code></td><td>החבילה (חתומה/לא חתומה) לא תואמת את הבוטלואדר של הטלפון.</td></tr>
+   <tr><td><code>PMT changed</code></td><td>פריסת מחיצות שונה (כנראה אצווה חדשה). לא נכתב כלום.</td></tr>
+   <tr><td><code>2004 / 4001</code></td><td>בעיית תקשורת: דרייבר, כבל, או הרצה כמנהל.</td></tr>
+   <tr><td><code>3149</code></td><td>כתיבה לזיכרון נכשלה. החלף כבל ויציאה. אל תשתמש ב-Format All.</td></tr></table></details>
+  <details><summary>מה התוכנה לא עושה</summary><ul class="s"><li>לא מאמתת כשרות של גרסה. זו אחריות המפתח של כל גרסה.</li><li>לא פותחת בוטלואדר.</li><li>לא כותבת preloader ולא נוגעת ב-IMEI כברירת מחדל.</li></ul></details>
+  <div class="mu" style="margin-top:10px">שגיאה שלא מופיעה כאן? פתח "פרטים טכניים" בסיום הצריבה והעתק את הטקסט.</div>
+ </div>
+</section>
+</main>
+<footer>לשימוש אישי בלבד, באחריות המשתמש. התוכנה אינה קשורה ל-Qin / Xiaomi / HMD / MediaTek. הקבצים בספרייה שייכים למחבריהם המקוריים. חתימת SHA-256 מוכיחה שהקובץ זהה לרשום בקטלוג ואינה תעודת בטיחות או כשרות.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const J=async(u,o)=>(await fetch(u,o)).json();
+const P=(u,b)=>J(u,{method:'POST',body:JSON.stringify(b||{})});
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+let fsz=+load('fs')||18;function fs(d){fsz=Math.max(14,Math.min(26,fsz+2*d));document.documentElement.style.setProperty('--fs',fsz+'px');save('fs',fsz)}fs(0);
+function hc(){document.body.classList.toggle('hc');save('hc',document.body.classList.contains('hc')?1:0)}if(load('hc')=='1')document.body.classList.add('hc');
+
+const LEVELS={
+ locked:{ic:'🔒',t:'חסום לחלוטין (כשר מלא)',has:['מערכת נעולה, סינון ברמת המערכת','חנות אפליקציות כשרה מאושרת בלבד','בלי דפדפן ובלי אינטרנט פתוח'],no:['אין Google Play','אי אפשר להתקין או להסיר אפליקציות'],need:'לרוב דורש בוטלואדר פתוח, תלוי בחבילה.',match:['locked','medium']},
+ medium:{ic:'🔐',t:'בינוני',has:['חנות כשרה עם אפליקציות מאושרות','שירותי Google חלקיים (Gmail, Drive)','עדכוני אפליקציות מהשרתים של גוגל'],no:['אין חנות Play פתוחה','התקנת APK חסומה'],need:'גרסאות מותאמות דורשות לרוב בוטלואדר פתוח.',match:['medium','locked']},
+ open:{ic:'🔓',t:'רגיל (Google מלא)',has:['Google Play ושירותי Google','אפשר להתקין אפליקציות','VoLTE בחלק מהגרסאות'],no:['אין סינון כשרות','אפליקציות בנקאיות עלולות לא לעבוד'],need:'יש חתומות (לבוטלואדר נעול) ומותאמות (לפתוח).',match:['open']},
+ stock:{ic:'🛠',t:'מקורי / שחזור',has:['גרסת יצרן לשחזור טלפון שלא נדלק','חזרה למצב המקורי'],no:['לא כשר ולא מסונן','לעיתים בסינית עם אפליקציות מיותרות'],need:'שמור תמיד גרסה כזו לשחזור.',match:['stock']}
+};
+const KIND={kosher:'כשר',open:'פתוח / Google',stock:'מקורי',unknown:'לא ידוע'};
+const LVT={locked:'כשר',medium:'כשר / בינוני',open:'פתוח',stock:'מקורי'};
+const STEPS=['גרסה','חבילה','בדיקה','הכנה','צריבה'];
+let st={level:'',pkg:'',tool:'',img:'',plan:null,sel:{},step:1,running:false,lib:[],libPkgPath:''};
+
+// ---------- tabs
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function tab(t){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ ['f21','lib','nokia','tools','help'].forEach(x=>$('t_'+x).classList.toggle('hide',x!=t));
+ if(t=='lib'||t=='tools')refreshLib();if(t=='nokia')initNokia();if(t=='tools')pollPhone('mtkPhone','0E8D');window.scrollTo(0,0)}
+setInterval(()=>fetch('/api/ping').catch(()=>{}),5000);fetch('/api/ping');
+
+// ---------- library
+const fmtB=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(0)+' MB':(n/1e3).toFixed(0)+' KB';
+async function refreshLib(){st.lib=await J('/api/lib');renderLibAll();if(st.step==2)renderStep2Lib();
+ if(st.lib.some(i=>['downloading','verifying','extracting'].includes(i.state.status)))setTimeout(refreshLib,900)}
+function stateHtml(i){const s=i.state;
+ if(s.status=='downloading'){const p=s.total?Math.round(s.done*100/s.total):0;return `<div class="mu">מוריד... ${s.total?p+'% ('+fmtB(s.done)+' מתוך '+fmtB(s.total)+')':fmtB(s.done)}</div><div class="prog ${s.total?'':'ind'}"><i style="width:${p}%"></i></div>`}
+ if(s.status=='verifying')return `<div class="mu">בודק חתימה...</div><div class="prog"><i style="width:${s.total?Math.round(s.done*100/s.total):0}%"></i></div>`;
+ if(s.status=='extracting')return `<div class="mu">פורס קבצים... ${s.done||''}</div><div class="prog ind"><i></i></div>`;
+ if(s.status=='error')return `<div class="msg err" style="margin:6px 0">${esc(s.err)}</div>`;
+ if(s.status=='ready')return `<span class="ph ready">✔ מוכן</span>`;return ''}
+function btns(i){const s=i.state;let h='';
+ if(s.status=='ready')h+=`<button class="b" onclick="folder('${i.id}')">פתח תיקייה</button>`;
+ else if(['downloading','verifying','extracting'].includes(s.status))h+='';
+ else{ if(i.urls&&i.urls.length)h+=`<button class="b pri" onclick="getItem('${i.id}')">${s.status=='error'?'נסה שוב':'הורד'}</button>`;
+  if(i.browser)h+=`<button class="b" onclick="openUrl(${JSON.stringify(i.browser).replace(/"/g,'&quot;')})">פתח בדפדפן</button><button class="b" onclick="importItem('${i.id}')">ייבא מההורדות</button>`}
+ return h}
+function itemHtml(i,extra){return `<div class="it"><div class="m"><div class="t">${esc(i.title)} ${i.level?`<span class="bd ${i.level}">${LVT[i.level]}</span>`:''} ${i.variant?`<span class="bd unknown">${i.variant}GB בלבד</span>`:''} ${i.embedded?`<span class="bd locked">מובנה בתוכנה</span>`:''}</div><div class="d">${esc(i.desc)}</div><div class="pth">${esc(i.file)}${i.size?' · '+fmtB(i.size):''}</div>${stateHtml(i)}</div><div class="row">${btns(i)}${extra||''}</div></div>`}
+function renderLibAll(){const g=(k,t)=>{const a=st.lib.filter(i=>i.kind==k);return a.length?`<h3>${t}</h3>`+a.map(i=>itemHtml(i)).join(''):''};
+ $('libAll').innerHTML=g('rom','חבילות צריבה מלאות')+g('image','תמונות מערכת (super) לצריבה על חבילת בסיס')+g('tool','כלים')+g('driver','דרייברים');
+ renderToolsTab()}
+async function getItem(id){const r=await P('/api/lib/get',{id});if(r.error)alert(r.error);refreshLib()}
+async function importItem(id){const r=await P('/api/lib/import',{id});if(r.error)alert(r.error);refreshLib()}
+function folder(id){P('/api/lib/folder',{id})}
+function openUrl(u){fetch('/api/open?url='+encodeURIComponent(u))}
+
+// ---------- tools tab
+function renderToolsTab(){const t=st.lib.find(i=>i.id=='sptool'),d=st.lib.find(i=>i.id=='mtkdriver');if(!t)return;
+ $('toolsBox').innerHTML=itemHtml(t)+itemHtml(d,d.state.status=='ready'?`<button class="b go" style="font-size:1rem;padding:10px 18px" onclick="installDriver()">התקן דרייבר</button>`:'')}
+async function installDriver(){const r=await P('/api/lib/driver');if(r.error)alert(r.error);else alert('חלון ההתקנה נפתח. אשר את בקשת המנהל והמשך בהתקנה. בסיום הפעל מחדש את המחשב אם התבקשת.')}
+async function pollPhone(id,vid){const r=await J('/api/phone?vid='+vid);const m={ready:['ready','✔ הטלפון מזוהה והדרייבר תקין'],nodriver:['nodriver','⚠ מחובר אבל חסר דרייבר'],none:['none','הטלפון לא מחובר במצב צריבה'],unknown:['none','לא ניתן לבדוק (מחוץ ל-Windows)']}[r.state];
+ const e=$(id);if(e){e.className='ph '+m[0];e.textContent=m[1]}
+ if(!$('t_tools').classList.contains('hide')&&id=='mtkPhone')setTimeout(()=>pollPhone(id,vid),2500)}
+
+// ---------- step 1
+$('levels').innerHTML=Object.entries(LEVELS).map(([k,v])=>`<div class="lvl" tabindex="0" role="button" id="lv_${k}" onclick="pickLevel('${k}')" onkeydown="if(event.key=='Enter')pickLevel('${k}')"><div class="ic">${v.ic}</div><h3>${v.t}</h3><ul class="y">${v.has.map(x=>'<li>✔ '+x+'</li>').join('')}</ul><ul class="n">${v.no.map(x=>'<li>✖ '+x+'</li>').join('')}</ul><div class="mu">${v.need}</div></div>`).join('');
+function pickLevel(k){st.level=k;for(const x in LEVELS)$('lv_'+x).classList.toggle('sel',x==k);$('n1').disabled=false}
+function stepper(n){st.step=n;$('stepper').innerHTML=STEPS.map((s,i)=>`<div class="${i+1==n?'on':i+1<n?'dn':''}">${i+1}. ${s}</div>`).join('')}
+function go(n){for(let i=1;i<=5;i++)$('s'+i).classList.toggle('hide',i!=n);stepper(n);window.scrollTo(0,0);
+ if(n==2){refreshLib();pollScan();}if(n==4)renderChecks();if(n==1)$('againBtn').style.display='none'}
+
+// ---------- step 2
+function renderStep2Lib(){
+ const m=LEVELS[st.level].match,roms=st.lib.filter(i=>i.kind=='rom');
+ const mine=roms.filter(i=>m.includes(i.level)),other=roms.filter(i=>!m.includes(i.level));
+ const pick=i=>i.state.status=='ready'&&i.state.scatter?`<label><input type="radio" name="pk" ${st.pkg==i.state.scatter?'checked':''} onchange="st.pkg='${i.id}';upd()">בחר</label>`:'';
+ $('libRoms').innerHTML=mine.map(i=>itemHtml(i,pick(i))).join('')||'<div class="mu">אין גרסאות בספרייה לרמה הזו כרגע. אפשר לבחור גרסה אחרת, או חבילה מהמחשב.</div>';
+ $('libRomsOther').innerHTML=other.map(i=>itemHtml(i,pick(i))).join('');
+ const imgs=st.lib.filter(i=>i.kind=='image');
+ $('libImgs').innerHTML=imgs.map(i=>itemHtml(i,i.state.status=='ready'?`<label><input type="radio" name="img" ${st.img==i.id?'checked':''} onchange="st.img='${i.id}';upd()">בחר</label>`:'')).join('');
+ const t=st.lib.find(i=>i.id=='sptool'),tp=toolPath();
+ $('toolBox').innerHTML=tp?`<div class="msg ok">✔ כלי צריבה מוכן: <span class="pth">${esc(tp)}</span></div>`:itemHtml(t)+`<div class="mu">אפשר גם לבחור flash_tool.exe ידנית: <button class="b" onclick="browse('tool','tool')">בחר</button></div>`;
+ upd()}
+function toolPath(){if(st.tool)return st.tool;const t=st.lib.find(i=>i.id=='sptool');if(t&&t.state.status=='ready'&&t.state.tool)return t.state.tool;
+ const f=(window._tl||[])[0];return f?f.path:''}
+async function pollScan(){
+ const r=await J('/api/scan');const pk=r.items.filter(i=>i.kind=='scatter'||i.kind=='zip'),tl=r.items.filter(i=>i.kind=='tool');window._tl=tl;
+ $('scanStatus').textContent=r.running?('מחפש במחשב... נבדקו '+r.visited+' תיקיות'):('החיפוש הסתיים: '+pk.length+' חבילות');
+ const want={locked:'kosher',medium:'kosher',open:'open',stock:'stock'}[st.level];pk.forEach(p=>p.g=guess(p.path));pk.sort((a,b)=>(b.g==want)-(a.g==want));window._pk=pk;
+ $('pkgList').innerHTML=pk.map((p,i)=>`<div class="it ${st.pkg==p.path?'sel':''}" data-i="${i}" data-k="pkg" style="cursor:pointer"><input type="radio" ${st.pkg==p.path?'checked':''}><div class="m"><div class="pth">${p.kind=='zip'?'[ZIP] ':''}${esc(p.label)}</div></div><span class="bd ${p.g=='kosher'?'locked':p.g}">${KIND[p.g]}</span></div>`).join('')||(r.running?'':'<div class="mu">לא נמצאו חבילות נוספות.</div>');
+ renderStep2Lib();if(r.running&&st.step==2)setTimeout(pollScan,1500)}
+function guess(p){const h=p.toLowerCase();if(/kosher|כשר|filter|k-?mobile/.test(h))return'kosher';if(/gapps|google|global|multilang|lineage|gsi|twrp|unlocked|cracked|magisk/.test(h))return'open';if(/stock|original|recovery|brick|factory|chinese|restore/.test(h))return'stock';return'unknown'}
+document.addEventListener('click',e=>{const it=e.target.closest('.it[data-k="pkg"]');if(!it)return;st.pkg=window._pk[+it.dataset.i].path;
+ document.querySelectorAll('.it[data-k="pkg"]').forEach(x=>{x.classList.remove('sel');x.querySelector('input').checked=false});it.classList.add('sel');it.querySelector('input').checked=true;
+ document.querySelectorAll('input[name=pk]').forEach(x=>x.checked=false);upd()});
+function pkgPath(){const i=st.lib.find(x=>x.id==st.pkg);return i?i.state.scatter:st.pkg}
+function upd(){const p=pkgPath();$('pkgChosen').textContent=p?('נבחר: '+p):'';$('n2').disabled=!p||!toolPath()&&false}
+async function rescan(){await P('/api/scan');setTimeout(pollScan,300)}
+async function browse(kind,target){const r=await J('/api/browse?kind='+kind);if(r.path){st[target]=r.path;if(target=='pkg')st.pkg=r.path;upd();if(target=='tool')renderStep2Lib()}else alert('לא נבחר קובץ (או שפתיחת חלון הבחירה נכשלה).')}
+async function loadPkg(){
+ $('loadMsg').className='msg inf';$('loadMsg').textContent='טוען...';
+ await P('/api/load',{path:pkgPath(),tool:toolPath(),level:st.level});
+ const t=setInterval(async()=>{const j=await J('/api/job');
+  if(j.phase=='extracting')$('loadMsg').textContent=j.message+' '+(j.log.slice(-1)[0]||'');
+  else if(j.phase=='failed'){clearInterval(t);$('loadMsg').className='msg err';$('loadMsg').textContent=j.message}
+  else if(j.phase=='loaded'){clearInterval(t);$('loadMsg').className='msg hide';showPlan(j.plan)}},700)}
+
+// ---------- step 3
+function showPlan(p){st.plan=p;const s=p.scatter;go(3);
+ $('info').innerHTML=`<div class="pth">${esc(s.path)}</div><div>פרויקט: <b>${esc(s.project||'-')}</b> · שבב: <b>${esc(s.platform)}</b> · אחסון: <b>${esc(s.storage||'-')}</b> · סוג לפי שם: <span class="bd unknown">${KIND[p.kind]}</span></div>`;
+ let m='';p.errors.forEach(e=>m+=`<div class="msg err">⛔ ${esc(e)}</div>`);p.warnings.forEach(e=>m+=`<div class="msg warn">⚠ ${esc(e)}</div>`);
+ if(!p.tool)m+=`<div class="msg err">⛔ לא נמצא flash_tool.exe. חזור לשלב 2 והתקן אותו.</div>`;else m+=`<div class="msg ok">✔ כלי צריבה: <span class="pth">${esc(p.tool)}</span></div>`;
+ if(st.img){const i=st.lib.find(x=>x.id==st.img);m+=`<div class="msg inf">🔁 מחיצת <b>${esc(i.partition)}</b> תוחלף בתמונה: <b>${esc(i.title)}</b></div>`}
+ if(p.class){$('variant').value=p.class;m+=`<div class="msg ok">לפי גודל החבילה היא מתאימה לגרסת ${p.class}GB. ודא שזה הטלפון שלך.</div>`}
+ if(p.mismatch)m+=`<div class="msg warn">⚠ ${esc(p.mismatch)}</div>`;
+ $('msgs').innerHTML=m;$('n3').disabled=p.errors.length>0||!p.tool;st.sel={};s.parts.forEach(x=>st.sel[x.name]=x.checked);
+ if(st.img){const i=st.lib.find(x=>x.id==st.img);st.sel[i.partition]=true}
+ renderParts();$('mmBox').classList.toggle('hide',!p.mismatch);$('mmTxt').textContent=p.mismatch||''}
+function renderParts(){const un=$('unlock').checked,ovr=st.img?st.lib.find(x=>x.id==st.img).partition:'';
+ $('parts').innerHTML=st.plan.scatter.parts.map(x=>{const ov=x.name==ovr;let lock=x.level=='never'||(x.level=='locked'&&!un)||(!x.exists&&!ov);
+  if(x.level!='ok'&&lock||(!x.exists&&!ov))st.sel[x.name]=false;if(ov)st.sel[x.name]=true;
+  const t=ov?'תוחלף בתמונה שבחרת':x.level=='never'?'חסום תמיד (preloader)':x.level=='locked'?(un?'IMEI/כיול — מתקדם':'נעול: IMEI/כיול'):x.level=='soft'?'טבלת מחיצות — מומלץ לא':!x.exists?'אין קובץ':'';
+  return `<div class="p ${lock?'lk':''}"><input type="checkbox" data-n="${esc(x.name)}" ${st.sel[x.name]?'checked':''} ${lock||ov?'disabled':''}><span class="nm">${esc(x.name)}</span><span class="mu">${t}</span></div>`}).join('')}
+$('parts').addEventListener('change',e=>{const n=e.target.dataset.n;if(n)st.sel[n]=e.target.checked});
+
+// ---------- step 4
+const CHECKS=['הטלפון טעון ליותר מ-50%','גיביתי תמונות ואנשי קשר. הצריבה מוחקת את המידע בטלפון','יש לי בצד את חבילת היצרן המקורית של הטלפון לשחזור (אפשר להוריד מהספרייה: מקורי / שחזור)','הטלפון כבוי לגמרי (לא במצב שינה)','הכבל מחובר ישר למחשב, ליציאת USB 2.0 אם יש, בלי מפצל','אני יודע שאסור לנתק את הכבל או לכבות את המחשב באמצע הצריבה'];
+async function renderChecks(){$('checks').innerHTML=CHECKS.map(c=>`<label><input type="checkbox" class="ck">${c}</label>`).join('');
+ document.querySelectorAll('.ck,#confirm').forEach(x=>x.onchange=chk);chk();
+ const r=await J('/api/phone?vid=0E8D');$('drvRow').innerHTML=r.state=='nodriver'||r.state=='none'?`<div class="msg warn" style="width:100%">אם הטלפון לא מזוהה במחשב, התקן את דרייבר MediaTek: <button class="b" onclick="tab('tools')">לשונית כלים ודרייברים</button></div>`:`<span class="ph ready">✔ דרייבר MediaTek תקין</span>`}
+function chk(){const all=[...document.querySelectorAll('.ck')].every(x=>x.checked)&&$('variant').value!=''&&(!st.plan.mismatch||$('confirm').checked);$('goBtn').disabled=!all;$('flashErr').className='msg err hide'}
+$('variant').onchange=()=>{if(st.step==4)chk()};
+
+// ---------- step 5
+const HELP=[[/SEC_IMG_TYPE_MISMATCH|C002002A/i,'החבילה לא תואמת את מצב הבוטלואדר של הטלפון (חתומה מול לא חתומה). אל תנסה שוב ושוב עם אותה חבילה. חפש חבילה שמתאימה, או חזור לגרסה המקורית. ה-preloader לא נגעו בו, כך שבדרך כלל אפשר לשחזר.'],
+ [/PMT|partition table|layout/i,'פריסת המחיצות בחבילה שונה מהטלפון (אולי אצווה חדשה). אם זה הופיע לפני כתיבה, לא נכתב כלום. נסה חבילה אחרת.'],
+ [/2004|DOWNLOAD_DA_FAIL|4001|DA_NO_RESPONSE/i,'אין תקשורת עם הטלפון. נסה: הרצה כמנהל, יציאת USB 2.0 אחרת, כבל אחר, והתקנת דרייבר MediaTek.'],
+ [/3149|SDMMC_WRITE/i,'הכתיבה לזיכרון נכשלה. החלף כבל ויציאה, הרץ כמנהל ונסה שוב. אל תשתמש ב-Format All.'],
+ [/brom|preloader/i,'בעיית חיבור. כבה את הטלפון לגמרי ובדוק שהחזקת את כפתור החזרה לפני חיבור הכבל.']];
+async function startFlash(){
+ $('flashErr').className='msg err hide';
+ const body={scatter:st.plan.scatter.path,tool:st.plan.tool,da:st.plan.da,variant:$('variant').value,selected:Object.keys(st.sel).filter(k=>st.sel[k]),unlock:$('unlock').checked,level:st.level,confirm:!!$('confirm').checked,imageId:st.img,ack:true,dry:$('dry').checked};
+ const r=await P('/api/flash',body);if(r.error){$('flashErr').textContent=r.error;$('flashErr').className='msg err';return}
+ go(5);st.running=true;const t0=Date.now();$('cancelBtn').style.display='';$('bar').style.display='';$('runTitle').textContent='שלב 5: צריבה';
+ const poll=setInterval(async()=>{const j=await J('/api/job');const ph=(await J('/api/phone?vid=0E8D')).state;
+  $('log').textContent=j.log.join('\n');$('log').scrollTop=1e9;const sec=Math.round((Date.now()-t0)/1000);$('elapsed').textContent='זמן שחלף: '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  if(j.phase=='done'||j.phase=='failed'){clearInterval(poll);st.running=false;finish(j);return}
+  const started=j.log.some(l=>!/^(מחיצות|פקודה)/.test(l));
+  const pt={ready:'<span class="ph ready">✔ הטלפון זוהה</span>',nodriver:'<span class="ph nodriver">⚠ מחובר אבל חסר דרייבר MediaTek</span>',none:'<span class="ph none">הטלפון לא מחובר</span>',unknown:''}[ph]||'';
+  $('runBox').innerHTML=started?`<div class="big" style="background:#0b2e1a">⏳ צורב... אל תנתק את הכבל!</div><ol class="s"><li>זה יכול לקחת כמה דקות.</li><li>אל תזיז את הכבל ואל תכבה את המחשב.</li></ol>`
+  :`<div class="big" style="background:#3a2a07">📱 עכשיו חבר את הטלפון</div>${pt}<ol class="s"><li>ודא שהטלפון <b>כבוי לגמרי</b>.</li><li><b>החזק לחוץ את כפתור החזרה</b> (למעלה בצד ימין) ואל תעזוב.</li><li>בזמן שאתה מחזיק, <b>חבר את כבל ה-USB</b> למחשב.</li><li>חכה עד שהצריבה מתחילה (המסך הזה ישתנה). אז אפשר לעזוב.</li></ol><div class="mu">אם לא קורה כלום אחרי חצי דקה: נתק, חכה 5 שניות ונסה שוב. אם כתוב שחסר דרייבר, התקן אותו בלשונית כלים.</div>`},1500)}
+function finish(j){$('bar').style.display='none';$('cancelBtn').style.display='none';$('againBtn').style.display='';
+ if(j.ok){$('runTitle').textContent='הסתיים';$('runBox').innerHTML=`<div class="big" style="background:#0b2e1a">✅ הצריבה הסתיימה</div><ol class="s"><li>נתק את הכבל.</li><li>הדלק את הטלפון (לחיצה ארוכה על כפתור ההפעלה).</li><li><b>ההדלקה הראשונה ארוכה</b>, עד כמה דקות. אל תכבה באמצע.</li><li>בדוק שיחה, SIM ואת רמת הסינון שבחרת.</li><li>אם ה-IMEI חסר או 0, אל תמשיך להשתמש ופנה לשחזור.</li></ol>`}
+ else{let adv='';const all=j.log.join('\n')+' '+j.message;for(const [re,t] of HELP){if(re.test(all)){adv=t;break}}
+  $('runTitle').textContent='הצריבה לא הצליחה';$('runBox').innerHTML=`<div class="big" style="background:#3b0f12">❌ הצריבה לא הצליחה</div>${adv?`<div class="msg warn">${adv}</div>`:''}<div class="msg err">${esc(j.message)}</div><ol class="s"><li>ה-preloader לא נכתב, ולכן בדרך כלל אפשר לנסות שוב.</li><li>נתק, חכה 10 שניות והתחל מחדש.</li><li>אם הטלפון לא נדלק: צרוב גרסה מקורית (שלב 1 ← מקורי / שחזור).</li><li>העתק את "פרטים טכניים" אם אתה מבקש עזרה.</li></ol>`}}
+function cancelFlash(){if(confirm('עצירה באמצע צריבה עלולה להשאיר את הטלפון לא נדלק, ואז תצטרך לצרוב מחדש. לעצור?'))P('/api/cancel')}
+window.addEventListener('beforeunload',e=>{if(st.running){e.preventDefault();e.returnValue=''}});
+
+// ---------- nokia
+let NK=null;
+async function initNokia(){if(!NK){NK=await J('/api/nokia');
+  $('nkTable').innerHTML='<tr><th>דגם</th><th>סדרה</th><th>TA</th><th>חיבור</th><th>מצלמה</th><th>קושחה</th></tr>'+NK.models.map(m=>`<tr><td>${esc(m.name)}</td><td>${m.series}</td><td dir="ltr">${m.ta.join(' / ')}</td><td>${m.port}</td><td>${m.camera?'כן':'לא'}</td><td>${m.fw}</td></tr>`).join('');
+  $('nkLinks').innerHTML=NK.links.map(l=>`<div class="it"><div class="m"><div class="t">${esc(l.title)}</div><div class="d">${esc(l.desc)}</div></div><button class="b pri" onclick="openUrl('${l.url}')">פתח</button></div>`).join('')}
+ const r=await J('/api/scan');const pac=r.items.filter(i=>i.kind=='pac');$('pacList').innerHTML=pac.length?pac.map(p=>`<div class="pth">${esc(p.path)}</div>`).join(''):'לא נמצאו קבצי PAC.';
+ pollPhone('nkPhone','1782');setTimeout(()=>{if(!$('t_nokia').classList.contains('hide'))initNokia()},4000)}
+function nokiaCheck(){const v=$('ta').value.trim().toUpperCase().replace(/\s+/g,'');const n=v.startsWith('TA-')?v:'TA-'+v;
+ const m=NK&&NK.models.filter(x=>x.ta.includes(n));
+ $('taRes').innerHTML=!v?'':m&&m.length?`<div class="msg ok">✔ ${esc(n)} = ${esc(m[0].name)} (סדרת ${m[0].series}, ${m[0].port}, קושחה ${m[0].fw}). נתמך ב-Nokia Flash Studio.</div>`:`<div class="msg err">⛔ ${esc(n)} לא ברשימת הדגמים הנתמכים. אל תצרוב קושחה שלא נועדה לדגם הזה.</div>`}
+
+stepper(1);
+</script>
+</body>
+</html>
