@@ -240,27 +240,34 @@ func sanitize(s string) string {
 	return b.String()
 }
 
-// FindDA looks for a download agent file near the tool or the firmware.
+// FindDA looks for a download agent. A DA shipped with the firmware wins;
+// otherwise the one bundled with SP Flash Tool is used. Preferred names first.
 func FindDA(toolPath, fwDir string) string {
-	for _, dir := range []string{filepath.Dir(toolPath), fwDir} {
-		if dir == "" {
+	prefer := []string{"mtk_allinone_da.bin", "da_pl.bin", "da_swsec.bin"}
+	for _, dir := range []string{fwDir, filepath.Dir(toolPath)} {
+		if dir == "" || dir == "." {
 			continue
 		}
-		cands := []string{}
 		ents, _ := os.ReadDir(dir)
+		have := map[string]string{}
+		other := ""
 		for _, e := range ents {
 			n := strings.ToLower(e.Name())
-			if !e.IsDir() && strings.HasSuffix(n, ".bin") && strings.Contains(n, "da") && !strings.Contains(n, "preloader") {
-				cands = append(cands, filepath.Join(dir, e.Name()))
+			if e.IsDir() || !strings.HasSuffix(n, ".bin") || !strings.Contains(n, "da") || strings.Contains(n, "preloader") {
+				continue
+			}
+			have[n] = filepath.Join(dir, e.Name())
+			if other == "" {
+				other = have[n]
 			}
 		}
-		for _, c := range cands {
-			if strings.EqualFold(filepath.Base(c), "MTK_AllInOne_DA.bin") {
-				return c
+		for _, n := range prefer {
+			if p, ok := have[n]; ok {
+				return p
 			}
 		}
-		if len(cands) > 0 {
-			return cands[0]
+		if other != "" {
+			return other
 		}
 	}
 	return ""
