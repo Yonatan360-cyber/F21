@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"strings"
 	"syscall"
+	"unsafe"
 )
 
 func hideWindow(c *exec.Cmd) {
@@ -75,4 +76,20 @@ func runElevated(path string) error {
 	c := exec.Command("powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps)
 	hideWindow(c)
 	return c.Run()
+}
+
+var procGetDiskFreeSpaceEx = syscall.NewLazyDLL("kernel32.dll").NewProc("GetDiskFreeSpaceExW")
+
+// freeSpace returns the bytes available to the current user on path's volume, or -1.
+func freeSpace(path string) int64 {
+	p, err := syscall.UTF16PtrFromString(path)
+	if err != nil {
+		return -1
+	}
+	var avail, total, free uint64
+	r, _, _ := procGetDiskFreeSpaceEx.Call(uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(&avail)), uintptr(unsafe.Pointer(&total)), uintptr(unsafe.Pointer(&free)))
+	if r == 0 {
+		return -1
+	}
+	return int64(avail)
 }

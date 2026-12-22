@@ -32,5 +32,5 @@ func main() {
 	} else {
 		fmt.Println(url)
 	}
-	http.Serve(ln, newMux())
+	http.Serve(ln, guard(newMux()))
 }

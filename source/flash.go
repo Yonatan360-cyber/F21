@@ -268,7 +268,7 @@ func StartFlash(r FlashReq) error {
 			job.set("failed", "לא ניתן להפעיל את כלי הצריבה: "+err.Error()+". נסה להריץ את התוכנה כמנהל (קליק ימני > הפעל כמנהל)", false)
 			return
 		}
-		sawErr := false
+		judge := &flashJudge{}
 		done := make(chan struct{})
 		go func() {
 			sc := bufio.NewScanner(pr)
@@ -278,10 +278,7 @@ func StartFlash(r FlashReq) error {
 				if l == "" {
 					continue
 				}
-				low := strings.ToLower(l)
-				if strings.Contains(low, "error") || strings.Contains(low, "fail") {
-					sawErr = true
-				}
+				judge.observe(l)
 				job.logf(l)
 			}
 			close(done)
@@ -296,7 +293,7 @@ func StartFlash(r FlashReq) error {
 		job.cmd = nil
 		job.mu.Unlock()
 		switch {
-		case werr == nil && !sawErr:
+		case judge.ok(werr):
 			job.set("done", "הצריבה הסתיימה בהצלחה. נתק את הטלפון והדלק אותו (ההדלקה הראשונה ארוכה).", true)
 		default:
 			job.set("failed", "הצריבה לא הסתיימה בהצלחה (ראה פירוט בלוג). אל תנתק בכוח. נסה שוב עם אותו כבל/יציאה, או הרץ כמנהל. הטלפון בדרך כלל ניתן לשחזור כי ה-preloader לא נגעו בו.", false)

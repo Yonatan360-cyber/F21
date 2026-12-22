@@ -177,6 +177,9 @@ func downloadTo(url, part string, st func(done, total int64)) error {
 	total := resp.ContentLength
 	if total > 0 {
 		total += have
+		if err := ensureSpace(filepath.Dir(part), (total-have)+total*13/10+256<<20); err != nil {
+			return err
+		}
 	}
 	f, err := os.OpenFile(part, flags, 0o644)
 	if err != nil {
@@ -268,7 +271,16 @@ func StartDownload(id string) error {
 		part := filepath.Join(dir, it.File+".part")
 		if hasEmbedded(it.File) {
 			setState(id, func(s *LibState) { s.Status = "extracting" })
-			err := copyEmbedded(it.File, part)
+			err := error(nil)
+			if f, oerr := openBundle(it.File); oerr == nil {
+				if fi, serr := f.Stat(); serr == nil {
+					err = ensureSpace(dir, fi.Size()*23/10+256<<20)
+				}
+				f.Close()
+			}
+			if err == nil {
+				err = copyEmbedded(it.File, part)
+			}
 			if err == nil {
 				err = finishInstall(it, part)
 			}

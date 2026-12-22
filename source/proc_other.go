@@ -26,3 +26,4 @@ func phoneState(vid string) string    { return "unknown" }
 func runElevated(path string) error {
 	return errors.New("התקנת דרייבר נתמכת רק ב-Windows")
 }
+func freeSpace(path string) int64 { return -1 }
