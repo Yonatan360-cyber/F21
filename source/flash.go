@@ -14,13 +14,14 @@ import (
 )
 
 type Job struct {
-	mu      sync.Mutex
-	Phase   string   `json:"phase"` // idle | extracting | loaded | flashing | done | failed
-	Log     []string `json:"log"`
-	OK      bool     `json:"ok"`
-	Message string   `json:"message"`
-	Plan    *Plan    `json:"plan,omitempty"`
-	cmd     *exec.Cmd
+	mu          sync.Mutex
+	Phase       string   `json:"phase"` // idle | extracting | loaded | flashing | done | failed
+	Log         []string `json:"log"`
+	OK          bool     `json:"ok"`
+	Message     string   `json:"message"`
+	Unconfirmed bool     `json:"unconfirmed"` // exited cleanly but never printed a success marker
+	Plan        *Plan    `json:"plan,omitempty"`
+	cmd         *exec.Cmd
 }
 
 type Plan struct {
@@ -54,7 +55,7 @@ func (j *Job) set(phase, msg string, ok bool) {
 func (j *Job) snapshot() map[string]any {
 	j.mu.Lock()
 	defer j.mu.Unlock()
-	return map[string]any{"phase": j.Phase, "log": append([]string{}, j.Log...), "ok": j.OK, "message": j.Message, "plan": j.Plan}
+	return map[string]any{"phase": j.Phase, "log": append([]string{}, j.Log...), "ok": j.OK, "message": j.Message, "unconfirmed": j.Unconfirmed, "plan": j.Plan}
 }
 
 func (j *Job) busy() bool {
@@ -238,6 +239,7 @@ func StartFlash(r FlashReq) error {
 	}
 	job.mu.Lock()
 	job.Log = nil
+	job.Unconfirmed = false
 	job.mu.Unlock()
 	job.logf("מחיצות שייצרבו: " + strings.Join(names, ", "))
 	job.logf("מחיצות מוגנות (לא ייצרבו): preloader" + func() string {
@@ -294,6 +296,9 @@ func StartFlash(r FlashReq) error {
 		job.mu.Unlock()
 		switch {
 		case judge.ok(werr) && !judge.confirmed():
+			job.mu.Lock()
+			job.Unconfirmed = true
+			job.mu.Unlock()
 			job.set("done", "כלי הצריבה הסתיים בלי שגיאה, אבל לא הדפיס אישור הצלחה, ולכן אי אפשר לאשר שהצריבה הצליחה. נתק את הטלפון והדלק אותו. אם הוא לא עולה כרגיל, שלח לי את הלוג מהמסך.", true)
 		case judge.ok(werr):
 			job.set("done", "הצריבה הסתיימה בהצלחה. נתק את הטלפון והדלק אותו (ההדלקה הראשונה ארוכה).", true)

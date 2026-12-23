@@ -236,6 +236,14 @@ func (s *Scatter) BuildWorkDir(selected map[string]bool, overrides map[string]st
 		_ = v
 		owner[i] = cur
 	}
+	// The flash tool reads the preloader file even when its row is unchecked
+	// (STATUS_PRELOADER_INVALID otherwise), so keep it - never downloaded.
+	keepFile := map[string]bool{}
+	for _, p := range s.Parts {
+		if p.Level == LevelNever && p.Exists && p.File != "" && !strings.EqualFold(p.File, "NONE") {
+			keepFile[p.Name] = true
+		}
+	}
 	// pass 2: rewrite
 	for i, raw := range lines {
 		name := owner[i]
@@ -254,6 +262,8 @@ func (s *Scatter) BuildWorkDir(selected map[string]bool, overrides map[string]st
 			nl = line[:idx] + "is_download: true"
 		case k == "is_download":
 			nl = line[:idx] + "is_download: false"
+		case k == "file_name" && !selected[name] && keepFile[name]:
+			continue // the preloader row keeps its file, unchecked, exactly as in the GUI
 		case k == "file_name" && !selected[name]:
 			nl = line[:idx] + "file_name: NONE"
 		default:
@@ -292,6 +302,21 @@ func (s *Scatter) BuildWorkDir(selected map[string]bool, overrides map[string]st
 		if err := os.Link(src, dst); err != nil {
 			if err := copyFile(src, dst); err != nil {
 				return "", "", fmt.Errorf("העתקת %s נכשלה: %v (אולי אין מקום בדיסק)", p.File, err)
+			}
+		}
+	}
+	for _, p := range s.Parts {
+		if !keepFile[p.Name] || selected[p.Name] {
+			continue
+		}
+		dst := filepath.Join(work, filepath.FromSlash(p.File))
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return "", "", err
+		}
+		src := filepath.Join(s.Dir, filepath.FromSlash(p.File))
+		if err := os.Link(src, dst); err != nil {
+			if err := copyFile(src, dst); err != nil {
+				return "", "", fmt.Errorf("העתקת %s נכשלה: %v", p.File, err)
 			}
 		}
 	}

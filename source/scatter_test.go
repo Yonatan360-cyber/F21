@@ -120,7 +120,7 @@ func TestWorkDirContainsOnlySelected(t *testing.T) {
 		names = append(names, e.Name())
 	}
 	for _, n := range names {
-		if n != "boot.img" && n != filepath.Base(out) {
+		if n != "boot.img" && n != "preloader.bin" && n != filepath.Base(out) {
 			t.Fatalf("unexpected file in work dir: %s (%v)", n, names)
 		}
 	}
@@ -132,6 +132,16 @@ func TestWorkDirContainsOnlySelected(t *testing.T) {
 		want := p.Name == "boot"
 		if p.Download != want {
 			t.Fatalf("%s download=%v", p.Name, p.Download)
+		}
+		if p.Name == "preloader" {
+			// like the GUI: the row keeps its file (the tool reads it) but is never downloaded
+			if p.Download || p.File != "preloader.bin" {
+				t.Fatalf("preloader must keep its file and stay unchecked: %+v", p)
+			}
+			if _, err := os.Stat(filepath.Join(work, "preloader.bin")); err != nil {
+				t.Fatal("preloader.bin must be present in the work dir")
+			}
+			continue
 		}
 		if !want && !strings.EqualFold(p.File, "NONE") {
 			t.Fatalf("%s still has file %s", p.Name, p.File)
