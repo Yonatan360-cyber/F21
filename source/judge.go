@@ -42,3 +42,11 @@ func (j *flashJudge) ok(exitErr error) bool {
 	defer j.mu.Unlock()
 	return exitErr == nil && !j.errAfterOK
 }
+
+// confirmed reports whether the tool explicitly said it succeeded and nothing
+// failed afterwards. A clean exit without confirmation is "unconfirmed".
+func (j *flashJudge) confirmed() bool {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return j.sawOK && !j.errAfterOK
+}

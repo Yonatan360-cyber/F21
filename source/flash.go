@@ -293,6 +293,8 @@ func StartFlash(r FlashReq) error {
 		job.cmd = nil
 		job.mu.Unlock()
 		switch {
+		case judge.ok(werr) && !judge.confirmed():
+			job.set("done", "כלי הצריבה הסתיים בלי שגיאה, אבל לא הדפיס אישור הצלחה, ולכן אי אפשר לאשר שהצריבה הצליחה. נתק את הטלפון והדלק אותו. אם הוא לא עולה כרגיל, שלח לי את הלוג מהמסך.", true)
 		case judge.ok(werr):
 			job.set("done", "הצריבה הסתיימה בהצלחה. נתק את הטלפון והדלק אותו (ההדלקה הראשונה ארוכה).", true)
 		default:

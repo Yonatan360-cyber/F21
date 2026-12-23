@@ -60,3 +60,19 @@ func TestHostGuard(t *testing.T) {
 		}
 	}
 }
+
+func TestJudgeConfirmed(t *testing.T) {
+	j := &flashJudge{}
+	j.observe("Connecting...")
+	if j.confirmed() {
+		t.Error("no success marker yet")
+	}
+	j.observe("Download Succeeded")
+	if !j.confirmed() {
+		t.Error("success marker should confirm")
+	}
+	j.observe("ERROR: STATUS_BROM_CMD_FAIL")
+	if j.confirmed() {
+		t.Error("error after success must unconfirm")
+	}
+}
