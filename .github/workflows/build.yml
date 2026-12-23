@@ -6,6 +6,10 @@ on:
     paths:
       - 'source/**'
       - '.github/workflows/build.yml'
+concurrency:
+  group: build
+  cancel-in-progress: true
+
 permissions:
   contents: write
 jobs:
@@ -100,7 +104,14 @@ jobs:
           git config user.email "build-bot@users.noreply.github.com"
           git add F21Pro_Studio.exe test.log
           git commit -m "Build F21Pro_Studio.exe"
-          git push
+          # other pushes may have landed while this run was building: sync, our EXE wins
+          for i in 1 2 3 4; do
+            git fetch origin main
+            git rebase -X theirs origin/main && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
+          exit 1
       - name: Publish build log on failure
         if: failure()
         shell: bash
