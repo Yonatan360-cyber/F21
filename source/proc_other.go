@@ -27,3 +27,4 @@ func runElevated(path string) error {
 	return errors.New("התקנת דרייבר נתמכת רק ב-Windows")
 }
 func freeSpace(path string) int64 { return -1 }
+func driverState() string         { return "unknown" }

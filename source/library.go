@@ -387,8 +387,21 @@ func ImportDownloaded(id string) error {
 func InstallDriver() error {
 	it := findItem("mtkdriver")
 	st := getState(it)
+	if st.Status != "ready" && (hasEmbedded(it.File) || len(it.URLs) > 0) {
+		// the embedded driver is unpacked in the background at startup; make sure it is
+		if !libBusy(it.ID) {
+			StartDownload(it.ID)
+		}
+		for i := 0; i < 120 && st.Status != "ready"; i++ {
+			time.Sleep(500 * time.Millisecond)
+			st = getState(it)
+			if st.Status == "error" {
+				return errors.New("הכנת הדרייבר נכשלה: " + st.Err)
+			}
+		}
+	}
 	if st.Status != "ready" {
-		return errors.New("קודם הורד את הדרייבר (כפתור הורדה בכרטיס הדרייבר)")
+		return errors.New("הדרייבר עדיין לא מוכן. נסה שוב בעוד רגע")
 	}
 	if st.Installer == "" {
 		return errors.New("לא נמצא קובץ התקנה בחבילת הדרייבר")

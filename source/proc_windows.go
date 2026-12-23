@@ -93,3 +93,17 @@ func freeSpace(path string) int64 {
 	}
 	return int64(avail)
 }
+
+// driverState: "yes" (a MediaTek driver package is installed), "no", or "unknown".
+func driverState() string {
+	c := exec.Command("pnputil", "/enum-drivers")
+	hideWindow(c)
+	out, err := c.Output()
+	if err != nil || len(out) == 0 {
+		return "unknown"
+	}
+	if hasMtkDriver(string(out)) {
+		return "yes"
+	}
+	return "no"
+}

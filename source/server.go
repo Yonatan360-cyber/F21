@@ -67,7 +67,7 @@ func newMux() *http.ServeMux {
 		if vid != "1782" {
 			vid = "0E8D"
 		}
-		writeJSON(w, map[string]string{"state": phoneState(vid)})
+		writeJSON(w, map[string]string{"state": phoneState(vid), "driver": driverState()})
 	})
 	mux.HandleFunc("/api/lib", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, listLibrary()) })
 	mux.HandleFunc("/api/lib/get", func(w http.ResponseWriter, r *http.Request) {
