@@ -100,6 +100,45 @@ func TestToolProbe(t *testing.T) {
 		start := time.Now()
 		err := cmd.Run()
 		t.Logf("=== %s: %s (%v, ran %v)\n%s", label, strings.Join(args, " "), err, time.Since(start).Round(time.Second), out.String())
+		// where does the tool write its progress? list files it touched
+		roots := []string{filepath.Dir(tool), filepath.Dir(safe), os.TempDir(), os.Getenv("LOCALAPPDATA"), os.Getenv("APPDATA"), os.Getenv("USERPROFILE")}
+		seen := map[string]bool{}
+		n := 0
+		for _, root := range roots {
+			if root == "" {
+				continue
+			}
+			base := strings.Count(filepath.ToSlash(root), "/")
+			filepath.WalkDir(root, func(p string, e os.DirEntry, werr error) error {
+				if werr != nil {
+					return nil
+				}
+				if e.IsDir() {
+					if strings.Count(filepath.ToSlash(p), "/")-base > 4 || strings.Contains(strings.ToLower(p), "go-build") || strings.Contains(strings.ToLower(p), "\\microsoft\\") {
+						return filepath.SkipDir
+					}
+					return nil
+				}
+				fi, ierr := e.Info()
+				if ierr != nil || fi.ModTime().Before(start) || seen[p] || n >= 25 {
+					return nil
+				}
+				seen[p] = true
+				n++
+				t.Logf("  [%s] touched: %s (%d bytes)", label, p, fi.Size())
+				low := strings.ToLower(p)
+				if fi.Size() < 200000 && (strings.HasSuffix(low, ".log") || strings.HasSuffix(low, ".txt") || strings.HasSuffix(low, ".xml") || strings.HasSuffix(low, ".ini")) {
+					if b, rerr := os.ReadFile(p); rerr == nil {
+						ls := strings.Split(strings.ReplaceAll(string(b), "\r", ""), "\n")
+						if len(ls) > 40 {
+							ls = ls[len(ls)-40:]
+						}
+						t.Logf("    ---- tail of %s ----\n%s", filepath.Base(p), strings.Join(ls, "\n"))
+					}
+				}
+				return nil
+			})
+		}
 		return out.String()
 	}
 
