@@ -1,6 +1,6 @@
 === RUN   TestToolProbe
-    toolprobe_test.go:77: tool=C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe3429912140\001\tool\SP_Flash_Tool_V5\flash_tool.exe
-    toolprobe_test.go:78: da="C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestToolProbe3429912140\\001\\tool\\SP_Flash_Tool_V5\\MTK_AllInOne_DA.bin" selected=map[md_udc:true]
+    toolprobe_test.go:77: tool=C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe3848858209\001\tool\SP_Flash_Tool_V5\flash_tool.exe
+    toolprobe_test.go:78: da="C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestToolProbe3848858209\\001\\tool\\SP_Flash_Tool_V5\\MTK_AllInOne_DA.bin" selected=map[md_udc:true]
     toolprobe_test.go:80: --- rewritten scatter (first lines of preloader/selected rows) ---
     toolprobe_test.go:84: partition_name: preloader
     toolprobe_test.go:84: file_name: preloader_k61v1_64_bsp.bin
@@ -11,30 +11,8 @@
     toolprobe_test.go:84: partition_name: boot_para
     toolprobe_test.go:102: === help: -h (<nil>, ran 1s)
         Qt: Untested Windows version 6.2 detected!
-    toolprobe_test.go:102: === download without phone: -d C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe3429912140\001\tool\SP_Flash_Tool_V5\MTK_AllInOne_DA.bin -c download -s C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe3429912140\001\fw\.f21work\MT6761_Android_scatter.txt (exit status 1, ran 45s)
+    toolprobe_test.go:102: === download without phone: -d C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe3848858209\001\tool\SP_Flash_Tool_V5\MTK_AllInOne_DA.bin -c download -s C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe3848858209\001\fw\.f21work\MT6761_Android_scatter.txt (exit status 1, ran 45s)
         Qt: Untested Windows version 6.2 detected!
-    toolprobe_test.go:128:   [download without phone] touched: C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\Background Tasks Profiles\79cdx5zl.MozillaBackgroundTask-308046B0AF4A39CB-defaultagent\AlternateServices.bin (1286 bytes)
-    toolprobe_test.go:128:   [download without phone] touched: C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\Background Tasks Profiles\79cdx5zl.MozillaBackgroundTask-308046B0AF4A39CB-defaultagent\SiteSecurityServiceState.bin (286 bytes)
-    toolprobe_test.go:128:   [download without phone] touched: C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\Background Tasks Profiles\79cdx5zl.MozillaBackgroundTask-308046B0AF4A39CB-defaultagent\compatibility.ini (198 bytes)
-    toolprobe_test.go:136:     ---- tail of compatibility.ini ----
-        [Compatibility]
-        LastVersion=162.0_20261202184225/20261202184225
-        LastOSABI=WINNT_x86_64-msvc
-        LastPlatformDir=C:\Program Files\Mozilla Firefox
-        LastAppDir=C:\Program Files\Mozilla Firefox\browser
-    toolprobe_test.go:128:   [download without phone] touched: C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\Background Tasks Profiles\79cdx5zl.MozillaBackgroundTask-308046B0AF4A39CB-defaultagent\parent.lock (0 bytes)
-    toolprobe_test.go:128:   [download without phone] touched: C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\Background Tasks Profiles\79cdx5zl.MozillaBackgroundTask-308046B0AF4A39CB-defaultagent\prefs.js (806 bytes)
-    toolprobe_test.go:128:   [download without phone] touched: C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\Crash Reports\crash_helper_server-release.log (0 bytes)
-    toolprobe_test.go:136:     ---- tail of crash_helper_server-release.log ----
-    toolprobe_test.go:128:   [download without phone] touched: C:\Users\runneradmin\AppData\Roaming\Mozilla\Firefox\profiles.ini (184 bytes)
-    toolprobe_test.go:136:     ---- tail of profiles.ini ----
-        [General]
-        StartWithLastProfile=1
-        Version=2
-        
-        [BackgroundTasksProfiles]
-        MozillaBackgroundTask-308046B0AF4A39CB-defaultagent=79cdx5zl.MozillaBackgroundTask-308046B0AF4A39CB-defaultagent
-        
---- PASS: TestToolProbe (94.95s)
+--- PASS: TestToolProbe (112.38s)
 PASS
-ok  	f21flasher	94.982s
+ok  	f21flasher	112.422s
