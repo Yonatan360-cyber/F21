@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -272,6 +273,26 @@ func StartFlash(r FlashReq) error {
 		}
 		judge := &flashJudge{}
 		done := make(chan struct{})
+		started := time.Now()
+		hbStop := make(chan struct{})
+		var outLines atomic.Int64
+		go func() {
+			tick := time.NewTicker(15 * time.Second)
+			defer tick.Stop()
+			last := int64(0)
+			for {
+				select {
+				case <-tick.C:
+					if n := outLines.Load(); n == last {
+						job.logf(heartbeatMsg(int(time.Since(started).Seconds())))
+					} else {
+						last = n
+					}
+				case <-hbStop:
+					return
+				}
+			}
+		}()
 		go func() {
 			sc := bufio.NewScanner(pr)
 			sc.Buffer(make([]byte, 1<<20), 1<<20)
@@ -280,12 +301,14 @@ func StartFlash(r FlashReq) error {
 				if l == "" {
 					continue
 				}
+				outLines.Add(1)
 				judge.observe(l)
 				job.logf(l)
 			}
 			close(done)
 		}()
 		werr := cmd.Wait()
+		close(hbStop)
 		pw.Close()
 		select {
 		case <-done:
@@ -294,6 +317,9 @@ func StartFlash(r FlashReq) error {
 		job.mu.Lock()
 		job.cmd = nil
 		job.mu.Unlock()
+		for _, l := range recentLogTails(filepath.Dir(r.Tool), started, 25) {
+			job.logf(l)
+		}
 		switch {
 		case judge.ok(werr) && !judge.confirmed():
 			job.mu.Lock()
