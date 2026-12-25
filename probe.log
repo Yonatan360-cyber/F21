@@ -1,0 +1,18 @@
+=== RUN   TestToolProbe
+    toolprobe_test.go:77: tool=C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe354461217\001\tool\SP_Flash_Tool_V5\flash_tool.exe
+    toolprobe_test.go:78: da="C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\TestToolProbe354461217\\001\\tool\\SP_Flash_Tool_V5\\MTK_AllInOne_DA.bin" selected=map[md_udc:true]
+    toolprobe_test.go:80: --- rewritten scatter (first lines of preloader/selected rows) ---
+    toolprobe_test.go:84: partition_name: preloader
+    toolprobe_test.go:84: file_name: preloader_k61v1_64_bsp.bin
+    toolprobe_test.go:84: is_download: false
+    toolprobe_test.go:84: partition_name: pgpt
+    toolprobe_test.go:84: file_name: NONE
+    toolprobe_test.go:84: is_download: false
+    toolprobe_test.go:84: partition_name: boot_para
+    toolprobe_test.go:102: === help: -h (<nil>, ran 1s)
+        Qt: Untested Windows version 6.2 detected!
+    toolprobe_test.go:102: === download without phone: -d C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe354461217\001\tool\SP_Flash_Tool_V5\MTK_AllInOne_DA.bin -c download -s C:\Users\RUNNER~1\AppData\Local\Temp\TestToolProbe354461217\001\fw\.f21work\MT6761_Android_scatter.txt (exit status 1, ran 45s)
+        Qt: Untested Windows version 6.2 detected!
+--- PASS: TestToolProbe (89.18s)
+PASS
+ok  	f21flasher	89.216s
